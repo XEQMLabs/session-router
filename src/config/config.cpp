@@ -195,6 +195,30 @@ namespace srouter
             },
             lower_bounded_assignment_acceptor(
                 max_inbound_client_conns, size_t{128}, "[router]:max-inbound-client-connections"));
+
+        conf.define_option<double>(
+            "router",
+            "path-build-rate",
+            RelayOnly,
+            Default{path::PATH_BUILD_BUCKET_RATE},
+            Comment{
+                "Sustained per-source path-build rate (builds per second) this relay will admit.  A",
+                "single source exceeding this (after its burst allowance) is rate-limited rather than",
+                "served.  Lower bound 1/s.",
+            },
+            lower_bounded_assignment_acceptor(path_build_rate, 1.0, "[router]:path-build-rate"));
+
+        conf.define_option<double>(
+            "router",
+            "path-build-burst",
+            RelayOnly,
+            Default{path::PATH_BUILD_BUCKET_BURST},
+            Comment{
+                "Instantaneous per-source path-build burst ceiling: the most path builds a single",
+                "source may accumulate and spend at once before the sustained rate applies.  Lower",
+                "bound 1.",
+            },
+            lower_bounded_assignment_acceptor(path_build_burst, 1.0, "[router]:path-build-burst"));
     }
 
     void ExitConfig::define_config_options(ConfigDefinition& conf)

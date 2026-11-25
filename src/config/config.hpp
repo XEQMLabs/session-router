@@ -73,6 +73,10 @@ namespace srouter
         size_t max_stored_client_contacts = path::MAX_STORED_CCS;
         size_t max_transit_paths = path::MAX_TRANSIT_HOPS;
         size_t max_inbound_client_conns = path::MAX_INBOUND_CLIENTS;
+        // F11.3: per-source path-build token bucket (sustained builds/sec and burst ceiling),
+        // overridable per host under [router] like the caps above; defaults from constants/path.hpp.
+        double path_build_rate = path::PATH_BUILD_BUCKET_RATE;
+        double path_build_burst = path::PATH_BUILD_BUCKET_BURST;
 
         void define_config_options(ConfigDefinition& conf) override;
     };

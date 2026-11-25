@@ -747,7 +747,10 @@ namespace srouter::link
 
             auto& bucket = _path_build_buckets
                                .try_emplace(
-                                   std::move(key), path::PATH_BUILD_BUCKET_RATE, path::PATH_BUILD_BUCKET_BURST, now)
+                                   std::move(key),
+                                   router.config().router.path_build_rate,
+                                   router.config().router.path_build_burst,
+                                   now)
                                .first->second;
             if (not bucket.try_spend(now))
             {
