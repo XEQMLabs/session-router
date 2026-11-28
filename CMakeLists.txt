@@ -306,6 +306,17 @@ add_executable(libsession-router_jank_test EXCLUDE_FROM_ALL contrib/libsession-r
 target_include_directories(libsession-router_jank_test PUBLIC include/)
 target_link_libraries(libsession-router_jank_test PRIVATE libsessionrouter)
 
+add_executable(sr_ccgrind EXCLUDE_FROM_ALL contrib/sr_ccgrind.cpp)
+# Unlike the embeddable-API-only contrib tools, the F11.2 cap grinder drives internal CC
+# publishing, so it needs the component headers under src/ and links the full aggregate exactly as
+# the regression suite does (whole-archiving session-router-utils so the secure-clear dtors'
+# util::set_zero reference resolves, plus LTO to match the bitcode archives).
+target_include_directories(sr_ccgrind PRIVATE include/ ${PROJECT_SOURCE_DIR}/src)
+target_link_libraries(sr_ccgrind PRIVATE session-router::full oxenmq::oxenmq)
+target_link_options(sr_ccgrind PRIVATE
+  "LINKER:--whole-archive" "$<TARGET_FILE:session-router-utils>" "LINKER:--no-whole-archive")
+enable_lto(sr_ccgrind)
+
 # uninstall target
 if(NOT TARGET uninstall)
   configure_file(
