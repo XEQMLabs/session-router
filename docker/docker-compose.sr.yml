@@ -41,7 +41,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.session-router
-    image: xeqm-session-router:1.1.2
+    image: xeqm-session-router:1.1.3
     container_name: xeqm-session-router
     # Keep this line. Without a restart policy the relay does not come back after a
     # reboot or a Docker restart, and the node goes back to reporting no relay.

@@ -59,7 +59,7 @@ docker logs xeqm-node 2>&1 | grep "ping from Session Router"
 ```
 
 Both containers should be `Up`. The relay log shows `Obtained service node identity`
-and `relay listening on`. The node log shows `Received ping from Session Router 1.1.2`
+and `relay listening on`. The node log shows `Received ping from Session Router 1.1.3`
 once, when the relay first connects. The relay version appears on the network with the
 node's next uptime proof.
 
@@ -106,7 +106,7 @@ docker compose -f docker-compose.sr.yml up -d --build session-router
 
 ## Tested
 
-On Docker 28 (amd64), with xeqm-node v1.1.4 and the `sidecar-v1.1.2` package: the image
+On Docker 28 (amd64), with xeqm-node v1.1.4 and the `sidecar-v1.1.3` package: the image
 builds, the relay reads the node's identity, creates its TUN device and the node
 records its pings; the relay reconnects by itself after the node restarts, and both
 come back after a stop and start. The node in that test was offline and not
