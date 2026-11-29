@@ -1,0 +1,68 @@
+name: Regression suite
+
+# Builds the security regression cases in test/regress with AddressSanitizer and
+# UBSan and runs them. A failing case or a sanitizer report fails the job.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - dev
+      - xeqm/sr-community-rebase
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regress-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regress:
+    name: srouter-regress (ASan + UBSan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build git ca-certificates pkg-config \
+            automake autoconf libtool patch python3 xz-utils ccache \
+            libsodium-dev libssl-dev libunbound-dev
+
+      - name: Checkout (recursive)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-regress-${{ github.sha }}
+          restore-keys: |
+            ccache-regress-
+
+      - name: Configure (sanitizers, static deps)
+        run: |
+          cmake -G Ninja -B build \
+            -DBUILD_STATIC_DEPS=ON \
+            -DSROUTER_NATIVE_BUILD=OFF \
+            -DWITH_SYSTEMD=OFF \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DSROUTER_TESTS=ON \
+            -DSROUTER_XSAN=address,undefined \
+            -DCMAKE_CXX_FLAGS=-D_GLIBCXX_ASSERTIONS \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DLOCAL_MIRROR=https://oxen.rocks/deps
+
+      - name: Build
+        run: ninja -C build srouter-regress
+
+      - name: Run
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: ./build/test/srouter-regress
