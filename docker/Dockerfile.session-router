@@ -13,8 +13,8 @@
 FROM ubuntu:22.04 AS fetch
 ARG TARGETARCH
 ARG SR_TAG=sidecar-v1.1.3
-ARG SR_SHA256_AMD64=69c702fcd252837d1e4beeccba0f408fdf972b54782f85c582f93df93b8a1967
-ARG SR_SHA256_ARM64=43c60edc0357f4e3dda8d4b0c6b90fa6ec7ba3cd02bc7c434ed91ca0598dd666
+ARG SR_SHA256_AMD64=fd378a18e7a72414418c7b9864c532a20e30d7b4101936bd9527a5f6d2349931
+ARG SR_SHA256_ARM64=784baa22acf6aaf6dc1430011cd3e7323bdd9293ba8c21e64b3c399930b97f22
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl xz-utils \
  && rm -rf /var/lib/apt/lists/*
