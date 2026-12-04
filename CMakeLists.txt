@@ -45,7 +45,7 @@ endif()
 
 
 project(session-router
-    VERSION 1.1.3
+    VERSION 1.1.4
     DESCRIPTION "Session Router - IP packet onion router"
     LANGUAGES ${LANGS})
 
