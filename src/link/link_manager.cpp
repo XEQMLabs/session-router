@@ -92,6 +92,17 @@ namespace srouter::link
                 [this, remote, msg = std::move(m)]() mutable { handle_path_build(std::move(msg), remote); });
         });
 
+        // Endpoint called to test connectivity by other relays during relay testing.  It simply
+        // replies with "pong" (we don't actually need a loop transfer here for the reply, but do it anyway so
+        // that ping requests check that our router loop isn't stuck).
+        // Relay testing connects with the client ALPN, so this must stay above the RELAY_ALPN gate.
+        s.register_handler("ping"s, [this](quic::message m) {
+            router._jq->call([this, m = std::move(m)] {
+                m.respond("pong");
+                router.on_test_ping();
+            });
+        });
+
         // F11.1: the relay-to-relay direct commands run with relay semantics (handle_direct_request
         // passes source_is_relay=true) and must only be reachable from a registered relay.  The
         // RELAY_ALPN key-verify callback already rejects any peer whose RouterID is not a registered
@@ -124,16 +135,6 @@ namespace srouter::link
         s.register_handler("find_cc"s, [this](quic::message m) {
             router._jq->call([this, msg = std::move(m)]() mutable {
                 handle_direct_request(&Manager::handle_find_cc, std::move(msg));
-            });
-        });
-
-        // Endpoint called to test connectivity by other relays during relay testing.  It simply
-        // replies with "pong" (we don't actually need a loop transfer here for the reply, but do it anyway so
-        // that ping requests check that our router loop isn't stuck).
-        s.register_handler("ping"s, [this](quic::message m) {
-            router._jq->call([this, m = std::move(m)] {
-                m.respond("pong");
-                router.on_test_ping();
             });
         });
     }
